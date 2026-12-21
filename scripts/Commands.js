@@ -6,7 +6,7 @@
 
 const SEARCH_COMMANDS = {
   "/Platform": "Show games with specific platform",
-  "/DateBeaten": "Show games with specific date beaten",
+  "/DateBeaten": "Show games by Date Finished or enabled Date 100% Completed",
   "/Completion": "Show games with specific completion status",
   "/NoName": "Show games with no name",
   "/NoDate": "Show games with no complete date (missing month or year)",
@@ -289,9 +289,13 @@ function processCommandFilter(filteredQuery, imageName, imagePlatform, imageDesc
   }
 
   if (command.startsWith("/datebeaten")) {
+    const searchableDates = [normalizedDate];
+    if (imageHas100Replay && normalizedStatus === "100% complete") {
+      searchableDates.push(normalizedDate100);
+    }
     // Just "/DateBeaten"
     if (command === "/datebeaten") {
-      return normalizedDate !== "";
+      return searchableDates.some((date) => date !== "");
     }
 
     // "/DateBeaten something"
@@ -312,10 +316,10 @@ function processCommandFilter(filteredQuery, imageName, imagePlatform, imageDesc
         dateQuery.startsWith("mo");
 
       if (isMonthUnknownQuery) {
-        return isMonthUnknown(normalizedDate);
+        return searchableDates.some(isMonthUnknown);
       }
 
-      return normalizedDate.toLowerCase().includes(dateQuery);
+      return searchableDates.some((date) => date.toLowerCase().includes(dateQuery));
     }
   }
 
